@@ -26,15 +26,31 @@ def make_building(i: int, **overrides: Any) -> dict[str, Any]:
     score = 20.0 + i * 7 % 60
     row: dict[str, Any] = {c: None for c in conv.COLUMNS}
     row |= {
-        "building_id": f"TST-{i:02d}", "building_name": f"Test building {i}", "city": "Oslo", "county": "Oslo",
-        "country": ["Norway", "Denmark", "Spain", "Italy"][i % 4], "latitude": 59.9 - i * 0.5, "longitude": 10.7 + i * 0.3,
-        "location_precision": "Address", "building_type": "Office building",
-        "building_category": ["Office", "Residential", "Educational"][i % 3], "floor_area_category": "1 000–5 000 m²",
-        "construction_period": "1961–1980", "reference_year": 1975, "assessed_state": "Current state",
-        "ashrae_climate_zone": "6A (Cold – Humid)", "sri_total_pct": score, "sri_class": analysis.expected_class(score),
-        "sri_kf1_building_pct": score + 10, "sri_kf2_user_pct": score + 5, "sri_kf3_grid_pct": max(score - 15, 0),
-        "smartness_assessment_year": 2023, "sri_method": "Method B", "main_reference": f"Reference {i}",
-        "validation_status": "Extracted by AI", "notes": "Synthetic test building.",
+        "building_id": f"TST-{i:02d}",
+        "building_name": f"Test building {i}",
+        "city": "Oslo",
+        "county": "Oslo",
+        "country": ["Norway", "Denmark", "Spain", "Italy"][i % 4],
+        "latitude": 59.9 - i * 0.5,
+        "longitude": 10.7 + i * 0.3,
+        "location_precision": "Address",
+        "building_type": "Office building",
+        "building_category": ["Office", "Residential", "Educational"][i % 3],
+        "floor_area_category": "1 000–5 000 m²",
+        "construction_period": "1961–1980",
+        "reference_year": 1975,
+        "assessed_state": "Current state",
+        "ashrae_climate_zone": "6A (Cold – Humid)",
+        "sri_total_pct": score,
+        "sri_class": analysis.expected_class(score),
+        "sri_kf1_building_pct": score + 10,
+        "sri_kf2_user_pct": score + 5,
+        "sri_kf3_grid_pct": max(score - 15, 0),
+        "smartness_assessment_year": 2023,
+        "sri_method": "Method B",
+        "main_reference": f"Reference {i}",
+        "validation_status": "Extracted by AI",
+        "notes": "Synthetic test building.",
     }
     row |= {c: 50.0 for c in analysis.IMPACTS} | {c: 40.0 for c in analysis.DOMAINS}
     row |= overrides
@@ -65,8 +81,17 @@ def raw_with_unfit(raw_buildings: pd.DataFrame) -> pd.DataFrame:
 @pytest.fixture
 def raw_workbook(tmp_path: Path, raw_with_unfit: pd.DataFrame) -> Path:
     """Raw web-app workbook on disk with the sheets used by the conversion."""
-    dd = pd.DataFrame({"column": conv.COLUMNS, "label": conv.COLUMNS, "unit": None, "group": "g", "dtype": "t",
-                       "description": "d", "hover": "h"})
+    dd = pd.DataFrame(
+        {
+            "column": conv.COLUMNS,
+            "label": conv.COLUMNS,
+            "unit": None,
+            "group": "g",
+            "dtype": "t",
+            "description": "d",
+            "hover": "h",
+        }
+    )
     path = tmp_path / "raw.xlsx"
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         raw_with_unfit.to_excel(xw, sheet_name="buildings", index=False)

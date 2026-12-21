@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
-from conftest import REAL_CLEAN, REAL_RAW
 
 import convert_raw_data_to_sri_dataset as conv
 import main as analysis
+from conftest import REAL_CLEAN, REAL_RAW
 
 needs_clean = pytest.mark.skipif(not REAL_CLEAN.exists(), reason="clean dataset not built")
 needs_raw = pytest.mark.skipif(not REAL_RAW.exists(), reason="raw database not downloaded")

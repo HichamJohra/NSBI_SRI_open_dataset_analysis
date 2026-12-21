@@ -21,6 +21,7 @@ def fake_urlopen(content: bytes, seen: list[str]):
     def _open(url, timeout=None):
         seen.append(url)
         return FakeResponse(content)
+
     return _open
 
 
