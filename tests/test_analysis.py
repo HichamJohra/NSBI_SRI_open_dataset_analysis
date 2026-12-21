@@ -21,9 +21,14 @@ def test_load_dataset_adds_derived_columns(clean_workbook):
     assert "column" in dic.columns
 
 
-@pytest.mark.parametrize(("assessed", "state"), [
-    ("Renovated (2020)", "Renovated"), ("Current state", "Current state"), (None, "Not reported"),
-])
+@pytest.mark.parametrize(
+    ("assessed", "state"),
+    [
+        ("Renovated (2020)", "Renovated"),
+        ("Current state", "Current state"),
+        (None, "Not reported"),
+    ],
+)
 def test_state_strips_the_year(tmp_path, raw_buildings, assessed, state):
     from conftest import conv
 
@@ -45,11 +50,22 @@ def test_load_dataset_missing_file(tmp_path):
 # ---------------------------------------------------------------------------------------------------------------------
 # Section 2 – expected_class and check_validity
 # ---------------------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize(("score", "label"), [
-    (100, "Class 1 (90–100%)"), (90, "Class 1 (90–100%)"), (89.99, "Class 2 (80–90%)"), (80, "Class 2 (80–90%)"),
-    (65, "Class 3 (65–80%)"), (50, "Class 4 (50–65%)"), (35, "Class 5 (35–50%)"), (20, "Class 6 (20–35%)"),
-    (19.99, "Class 7 (<20%)"), (0, "Class 7 (<20%)"), (-5, "Class 7 (<20%)"),
-])
+@pytest.mark.parametrize(
+    ("score", "label"),
+    [
+        (100, "Class 1 (90–100%)"),
+        (90, "Class 1 (90–100%)"),
+        (89.99, "Class 2 (80–90%)"),
+        (80, "Class 2 (80–90%)"),
+        (65, "Class 3 (65–80%)"),
+        (50, "Class 4 (50–65%)"),
+        (35, "Class 5 (35–50%)"),
+        (20, "Class 6 (20–35%)"),
+        (19.99, "Class 7 (<20%)"),
+        (0, "Class 7 (<20%)"),
+        (-5, "Class 7 (<20%)"),
+    ],
+)
 def test_expected_class_boundaries(score, label):
     assert analysis.expected_class(score) == label
 
@@ -118,11 +134,14 @@ def test_each_fault_is_detected(clean_df, name, level, break_row):
     assert d.loc[0, "building_id"] in c.detail
 
 
-@pytest.mark.parametrize(("column", "value"), [
-    ("sri_impact_energy_flexibility_pct", -2.0),  # negative flexibility impact is allowed (uncontrolled EV charging)
-    ("sri_domain_ev_charging_pct", -25.0),        # negative EV charging domain is allowed
-    ("sri_kf3_grid_pct", 0.0),
-])
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [
+        ("sri_impact_energy_flexibility_pct", -2.0),  # negative flexibility impact is allowed (uncontrolled EV charging)
+        ("sri_domain_ev_charging_pct", -25.0),  # negative EV charging domain is allowed
+        ("sri_kf3_grid_pct", 0.0),
+    ],
+)
 def test_allowed_negative_or_zero_scores(clean_df, column, value):
     d = clean_df.copy()
     d.loc[0, column] = value
@@ -174,10 +193,10 @@ def test_group_table_flags_small_groups(monkeypatch):
     monkeypatch.setattr(analysis, "MIN_GROUP_SIZE", 3)
     s = pd.DataFrame({"country": ["A"] * 4 + ["B"] * 2 + [None], "sri_total_pct": [10, 20, 30, 40, 50, 60, 70]})
     t = analysis.group_table(s, "country")
-    assert t.index[0] == "A"                       # sorted by size
+    assert t.index[0] == "A"  # sorted by size
     assert t.loc["A", "n"] == 4 and t.loc["A", "median"] == 25
     assert bool(t.loc["A", "interpreted"]) and not bool(t.loc["B", "interpreted"])
-    assert t["n"].sum() == 7                        # missing group kept (dropna=False)
+    assert t["n"].sum() == 7  # missing group kept (dropna=False)
 
 
 def test_summarise_counts(clean_df):
@@ -242,9 +261,14 @@ def test_summary_page(clean_workbook, clean_df, out_dir):
     assert path.parent == out_dir
     h = path.read_text(encoding="utf-8")
     cards = re.findall(r"<div class='card'><b>([^<]*)</b>([^<]*)", h)
-    assert [c[1] for c in cards] == ["buildings analysed", "countries", "median total SRI [%]",
-                                     "median KF energy performance and operation [%]", "median KF response to user needs [%]",
-                                     "median KF response to the grid [%]"]
+    assert [c[1] for c in cards] == [
+        "buildings analysed",
+        "countries",
+        "median total SRI [%]",
+        "median KF energy performance and operation [%]",
+        "median KF response to user needs [%]",
+        "median KF response to the grid [%]",
+    ]
     assert cards[0][0] == str(len(clean_df))
     assert "grid KF lowest" not in h
     assert "xclu" not in h.replace("missing values excluded", "")

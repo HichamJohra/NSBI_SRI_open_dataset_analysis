@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pandas as pd
 import pytest
-from conftest import make_building
 
 import convert_raw_data_to_sri_dataset as conv
+from conftest import make_building
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -38,8 +38,11 @@ def test_valid_buildings_are_all_kept(raw_buildings):
 def test_each_rule_removes_its_building_with_the_right_reason(raw_with_unfit):
     kept, excluded = conv.apply_exclusion_rules(raw_with_unfit[conv.COLUMNS])
     reasons = dict(zip(excluded["building_id"], excluded["reason"], strict=True))
-    assert reasons == {"TST-90": "no total SRI score published", "TST-91": "outside Europe",
-                       "TST-92": "design stage / planned state"}
+    assert reasons == {
+        "TST-90": "no total SRI score published",
+        "TST-91": "outside Europe",
+        "TST-92": "design stage / planned state",
+    }
     assert not set(reasons) & set(kept["building_id"])
     assert len(kept) + len(excluded) == len(raw_with_unfit)
 
@@ -50,11 +53,14 @@ def test_first_matching_rule_gives_the_reason():
     assert excluded["reason"].tolist() == ["no total SRI score published"]
 
 
-@pytest.mark.parametrize(("setting", "building_id"), [
-    ("EXCLUDE_WITHOUT_TOTAL_SRI", "TST-90"),
-    ("EUROPE_ONLY", "TST-91"),
-    ("EXCLUDE_DESIGN_STAGE", "TST-92"),
-])
+@pytest.mark.parametrize(
+    ("setting", "building_id"),
+    [
+        ("EXCLUDE_WITHOUT_TOTAL_SRI", "TST-90"),
+        ("EUROPE_ONLY", "TST-91"),
+        ("EXCLUDE_DESIGN_STAGE", "TST-92"),
+    ],
+)
 def test_switching_a_rule_off_keeps_the_building(monkeypatch, raw_with_unfit, setting, building_id):
     monkeypatch.setattr(conv, setting, False)
     kept, excluded = conv.apply_exclusion_rules(raw_with_unfit[conv.COLUMNS])
@@ -70,8 +76,7 @@ def test_manual_exclusion_uses_the_given_reason(monkeypatch, raw_buildings):
 
 
 def test_design_rule_matches_the_prefix_only():
-    df = pd.DataFrame([make_building(1, assessed_state="Renovated (design of 1990)"),
-                       make_building(2, assessed_state=None)])
+    df = pd.DataFrame([make_building(1, assessed_state="Renovated (design of 1990)"), make_building(2, assessed_state=None)])
     kept, excluded = conv.apply_exclusion_rules(df)
     assert len(kept) == 2 and excluded.empty
 
