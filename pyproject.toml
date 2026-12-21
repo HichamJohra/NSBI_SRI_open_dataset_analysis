@@ -1,0 +1,54 @@
+[project]
+name = "nsbi-sri-open-dataset-analysis"
+version = "0.1.0"
+description = "Analysis of the NSBI open dataset of Smart Readiness Indicator (SRI) assessments for the SRI overview paper"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "plotly>=5.24",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.17", "pytest>=8.0", "pre-commit>=4.0", "mypy>=1.13", "pytest-cov>=6.0"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes: unused imports and variables, undefined names
+    "I",       # import sorting
+    "UP",      # modern syntax for Python 3.11
+]
+ignore = ["E501"]  # long lines are wrapped by ruff-format where possible (long strings are kept)
+
+[tool.ruff.lint.isort]
+known-first-party = ["main", "conftest", "convert_raw_data_to_sri_dataset", "download_raw_data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+# coverage (pytest-cov): uv run pytest --cov
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", ".venv/*"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# mypy: static type check of the type hints. Not "strict" (pandas and plotly are only partly typed).
+[tool.mypy]
+python_version = "3.11"
+files = ["main.py", "tools/*.py", "tests/*.py"]
+ignore_missing_imports = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true

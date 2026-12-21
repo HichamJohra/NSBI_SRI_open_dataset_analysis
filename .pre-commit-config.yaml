@@ -1,0 +1,50 @@
+# Checks that run automatically before each `git commit` (after `uv run pre-commit install`).
+# Run them all by hand with:  uv run pre-commit run --all-files
+# (pre-commit only reads YAML: this is the one config file of the project; all analysis settings stay in the scripts.)
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending          # no mix of Windows (CRLF) and Unix (LF) line endings in one file
+      - id: check-yaml
+      - id: check-toml
+      - id: check-ast                  # Python files parse
+      - id: debug-statements           # no leftover breakpoint() / pdb
+      - id: check-merge-conflict
+      - id: check-case-conflict        # file names that clash on Windows/macOS
+      - id: detect-private-key         # no private keys committed by mistake
+      - id: check-added-large-files
+        args: [--maxkb=5000]
+      - id: no-commit-to-branch        # main is protected: commit on dev and merge with a pull request
+        args: [--branch, main]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.2
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.13.5
+    hooks:
+      - id: uv-lock  # keeps uv.lock in step with pyproject.toml
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (type check)
+        entry: uv run --frozen mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      - id: pytest
+        name: pytest (unit, integration and real-data tests)
+        entry: uv run --frozen pytest -q
+        language: system
+        pass_filenames: false
+        files: \.(py|xlsx|toml)$  # run when code, data or settings change

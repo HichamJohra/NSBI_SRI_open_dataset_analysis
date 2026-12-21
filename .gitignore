@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+outputs/
+.ruff_cache/
+.idea/workspace.xml
+~$*.xlsx
+.pytest_cache/
+.coverage
+htmlcov/
